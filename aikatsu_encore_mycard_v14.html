@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>アイカツ！アンコール MY CARD v14</title>
+<style>
+:root{--pink:#ff73ad;--pink2:#fff0f6;--bg:#fff8fc;--ink:#49333f;--muted:#9a8791;--line:#efdce7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+header{position:sticky;top:0;z-index:10;background:#fffafcee;backdrop-filter:blur(10px);padding:14px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 3px}.sub{font-size:12px;color:var(--muted)}
+.stats{display:flex;gap:7px;margin-top:10px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 9px;font-size:11px}.stat b{font-size:15px}
+main{padding:13px 11px 100px}.tools{display:flex;gap:7px;margin-bottom:11px}.tools input,.tools select{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;font-size:13px}.tools input{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;position:relative;box-shadow:0 2px 7px #80607012}.card.unowned{filter:grayscale(1);opacity:.48}
+.card img{width:100%;aspect-ratio:.69;object-fit:cover;border-radius:9px;background:#eee}.id{font-size:11px;font-weight:800;margin-top:4px}.name{font-size:10px;line-height:1.3;margin-top:2px;min-height:2.6em}.nameSearch{margin-top:9px}.nameSearch input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px}.nameCandidates{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.nameCandidate{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 8px;text-align:left}.nameCandidate b{display:block}.progress{font-size:12px;color:var(--muted);margin-top:7px}.meta{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+.qty{position:absolute;right:8px;top:8px;background:var(--pink);color:#fff;border-radius:999px;padding:3px 6px;font-size:10px;font-weight:800}
+.controls{display:flex;gap:4px;margin-top:5px}.controls button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px;font-weight:800}.dup{font-size:10px;color:#e34c8d;font-weight:800;margin-top:3px}
+.empty{text-align:center;padding:55px 10px;color:var(--muted);grid-column:1/-1}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:#907b85;font-size:11px;padding:6px 2px;border-radius:11px}nav button.active{background:var(--pink2);color:#e74d91;font-weight:800}
+.scanbox{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px}.scanbox h2{font-size:17px;margin:0 0 6px}.scanbox p{font-size:12px;line-height:1.65;color:var(--muted)}
+.guide{height:230px;border:2px dashed #ff8bbb;border-radius:14px;position:relative;background:linear-gradient(#fffafe,#fff);margin:12px 0}
+.guide:before{content:"";position:absolute;left:4%;bottom:5%;width:42%;height:30%;border:2px solid var(--pink);border-radius:10px}.guide:after{content:"カードの左下端をここへ";position:absolute;left:7%;bottom:8%;background:#fff;padding:5px;border-radius:7px;font-size:10px;color:#d94b88}
+.scanbtn{display:block;width:100%;border:0;border-radius:13px;background:var(--pink);color:#fff;padding:13px;font-weight:800}.secondary{background:#f8edf2!important;color:var(--ink)!important}
+.result{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.result input{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;font-size:18px;font-weight:800;text-transform:uppercase}
+.candidate{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;margin:5px 3px 0 0}.ok{color:#14885a}.err{color:#d33e6c}
+.toast{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#49333f;color:#fff;padding:9px 13px;border-radius:999px;font-size:12px;z-index:30}
+.hidden{display:none}
+
+/* v11 additions */
+.categoryTabs{display:flex;gap:6px;overflow:auto;margin:0 0 10px;padding-bottom:2px}.categoryTabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;font-size:11px;color:var(--ink)}.categoryTabs button.active{background:var(--pink);color:#fff;border-color:var(--pink);font-weight:800}.ownedHero{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}.ownedHero h2{font-size:17px;margin:0}.ownedMiniStats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mini{background:var(--pink2);border-radius:999px;padding:5px 8px;font-size:10px}.ownedGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.ownedCard{background:#fff;border:1px solid var(--line);border-radius:11px;padding:4px;position:relative}.ownedCard img{width:100%;aspect-ratio:.69;object-fit:cover;border-radius:7px}.ownedCard .oid{font-size:9px;font-weight:800;margin-top:3px}.ownedCard .oq{position:absolute;right:5px;top:5px;background:var(--pink);color:#fff;border-radius:999px;padding:2px 5px;font-size:9px;font-weight:800}.parallelBadge{display:inline-block;background:#eee0ff;color:#7a45b8;border-radius:999px;padding:2px 5px;font-size:8px;font-weight:800;margin-top:2px}.kindNote{font-size:10px;color:var(--muted);margin:-3px 0 8px}.ownedActions{display:flex;gap:6px;margin-top:8px}.ownedActions button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;font-weight:700;font-size:11px}
+.compactGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.compactCard{position:relative;background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px;min-width:0;overflow:hidden}
+.compactCard.unowned{filter:grayscale(1);opacity:.52}
+.compactCard img{display:block;width:100%;aspect-ratio:.69;object-fit:cover;border-radius:5px;background:#f6edf2}
+.compactCard .cid{font-size:7px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;text-align:center}
+.compactCard .mark{position:absolute;top:3px;right:3px;background:#ff73ad;color:white;border-radius:99px;font-size:8px;font-weight:900;padding:2px 4px;box-shadow:0 1px 4px #0002}
+.compactCard .tapHint{display:none}
+.manageBox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.manageBox button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px;font-weight:700;font-size:12px;margin:4px 4px 0 0}
+@media(min-width:700px){.compactGrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}.grid{grid-template-columns:repeat(5,1fr)}}
+
+
+.compactHead{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px}.compactTitle{font-size:12px;font-weight:800}.compactSummary{display:flex;align-items:baseline;gap:4px;font-size:10px}.compactSummary b{font-size:23px;color:#d94388}.compactSummary small{font-size:9px;color:var(--muted)}.compactRarity{margin:7px 0 9px}.compactRarity h3{margin:0 0 5px;background:#f8dce9;color:#9c426d;border-radius:7px;padding:3px 7px;font-size:10px}.compactSetTabs{margin-bottom:7px}.compactTools{margin-bottom:6px}.compactGrid{align-items:start}
+</style>
+</head>
+<body>
+<header>
+<h1>🎀 アイカツ！アンコール MY CARD</h1>
+<div class="sub">カードを集めて、所持枚数とダブりを管理♡ ・ v14</div>
+<div class="stats">
+<div class="stat">所持 <b id="ownedCount">0</b></div>
+<div class="stat">総枚数 <b id="totalCount">0</b></div>
+<div class="stat">ダブり <b id="dupCount">0</b></div>
+</div>
+</header>
+<main id="app"></main>
+<nav>
+<button data-view="all" class="active">📚<br>全カード</button>
+<button data-view="compact">🖼️<br>一覧</button>
+<button data-view="owned">💗<br>所持</button>
+<button data-view="dup">🃏<br>ダブり</button>
+<button data-view="manage">💾<br>保存</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+const CARDS=[{"id":"E1-01","rarity":"PR","set":"1弾","name":"オーロラキスキャミソール"},{"id":"E1-02","rarity":"PR","set":"1弾","name":"オーロラキスドレープスカート"},{"id":"E1-03","rarity":"PR","set":"1弾","name":"オーロラキスバレエシューズ"},{"id":"E1-04","rarity":"PR","set":"1弾","name":"オーロラキスリボン"},{"id":"E1-05","rarity":"R","set":"1弾","name":"アイスブルーフリルキャミソール"},{"id":"E1-06","rarity":"R","set":"1弾","name":"アイスブルーフリルパニエ"},{"id":"E1-07","rarity":"R","set":"1弾","name":"アイスブルーシューズ"},{"id":"E1-08","rarity":"R","set":"1弾","name":"ジュエルつきパープルリボン"},{"id":"E1-09","rarity":"R","set":"1弾","name":"小花柄イエローワンピ"},{"id":"E1-10","rarity":"R","set":"1弾","name":"ドリーミースタートップス"},{"id":"E1-11","rarity":"R","set":"1弾","name":"ドリーミースタースカート"},{"id":"E1-12","rarity":"R","set":"1弾","name":"ドリーミースターパンプス"},{"id":"E1-13","rarity":"R","set":"1弾","name":"チャーミーリボントップス"},{"id":"E1-14","rarity":"R","set":"1弾","name":"チャーミーリボンスカート"},{"id":"E1-15","rarity":"R","set":"1弾","name":"チャーミーリボンサンダル"},{"id":"E1-16","rarity":"R","set":"1弾","name":"チャーミーリボンアクセ"},{"id":"E1-17","rarity":"R","set":"1弾","name":"クリアネスイエロートップス"},{"id":"E1-18","rarity":"R","set":"1弾","name":"クリアネスイエロースカート"},{"id":"E1-19","rarity":"R","set":"1弾","name":"クリアネスイエローパンプス"},{"id":"E1-20","rarity":"R","set":"1弾","name":"クリアネスイエローアクセ"},{"id":"E1-21","rarity":"N","set":"1弾","name":"ピンクステージベスト"},{"id":"E1-22","rarity":"N","set":"1弾","name":"ピンクステージスカート"},{"id":"E1-23","rarity":"N","set":"1弾","name":"ピンクステージシューズ"},{"id":"E1-24","rarity":"N","set":"1弾","name":"パフスリーブレモンカラーボレロ"},{"id":"E1-25","rarity":"N","set":"1弾","name":"ラベンダーフリルスカート"},{"id":"E1-26","rarity":"N","set":"1弾","name":"イエロー編み上げブーツ"},{"id":"E1-27","rarity":"N","set":"1弾","name":"ピンクブロッサムトップス"},{"id":"E1-28","rarity":"N","set":"1弾","name":"ピンクブロッサムスカート"},{"id":"E1-29","rarity":"N","set":"1弾","name":"ピンクブロッサムブーツ"},{"id":"E1-30","rarity":"ER","set":"1弾","name":"オデットスワン"},{"id":"E1-31","rarity":"ER","set":"1弾","name":"リルリボンストーリー"},{"id":"E1-32","rarity":"ER","set":"1弾","name":"オーロラペガサス"},{"id":"E1-33","rarity":"PR","set":"1弾","name":"天の川コズミックワンショルダー"},{"id":"E1-34","rarity":"PR","set":"1弾","name":"天の川コズミックスカート"},{"id":"E1-35","rarity":"PR","set":"1弾","name":"天の川コズミックブーツ"},{"id":"E1-36","rarity":"PR","set":"1弾","name":"天の川コズミックカチューシャ"},{"id":"E1-37","rarity":"R","set":"1弾","name":"プリズムサイバーグラフィックワンピ"},{"id":"E1-38","rarity":"R","set":"1弾","name":"ブラックモダンボレロ"},{"id":"E1-39","rarity":"R","set":"1弾","name":"ブラックフューチャーエナメルショートパンツ"},{"id":"E1-40","rarity":"R","set":"1弾","name":"ブラックフューチャーブーツ"},{"id":"E1-41","rarity":"N","set":"1弾","name":"ブルーステージブラウス"},{"id":"E1-42","rarity":"N","set":"1弾","name":"ブルーステージスカート"},{"id":"E1-43","rarity":"N","set":"1弾","name":"ブルーステージブーツ"},{"id":"E1-44","rarity":"N","set":"1弾","name":"ブラックストライプジャケット"},{"id":"E1-45","rarity":"N","set":"1弾","name":"ダイヤモンドチェックスカート"},{"id":"E1-46","rarity":"N","set":"1弾","name":"ブルーストラップシューズ"},{"id":"E1-47","rarity":"N","set":"1弾","name":"ネイビーブロッサムトップス"},{"id":"E1-48","rarity":"N","set":"1弾","name":"ネイビーブロッサムスカート"},{"id":"E1-49","rarity":"N","set":"1弾","name":"ネイビーブロッサムブーツ"},{"id":"E1-50","rarity":"ER","set":"1弾","name":"ドリームエミネンス"},{"id":"E1-51","rarity":"PR","set":"1弾","name":"レジェンダリールージュドレス"},{"id":"E1-52","rarity":"PR","set":"1弾","name":"レジェンダリールージュパンプス"},{"id":"E1-53","rarity":"R","set":"1弾","name":"アゲハレッドコクーンワンピ"},{"id":"E1-54","rarity":"R","set":"1弾","name":"アゲハレッドミュール"},{"id":"E1-55","rarity":"R","set":"1弾","name":"パープルジュエリーワンピ"},{"id":"E1-56","rarity":"R","set":"1弾","name":"ゴールドチェーングラディエーター"},{"id":"E1-57","rarity":"R","set":"1弾","name":"アゲハロゴフリルトップス"},{"id":"E1-58","rarity":"R","set":"1弾","name":"アゲハファーつきスカート"},{"id":"E1-59","rarity":"R","set":"1弾","name":"ブラックシフォンカチューシャ"},{"id":"E1-60","rarity":"N","set":"1弾","name":"パープルステージトップス"},{"id":"E1-61","rarity":"N","set":"1弾","name":"パープルステージスカート"},{"id":"E1-62","rarity":"N","set":"1弾","name":"パープルステージニーハイパンプス"},{"id":"E1-63","rarity":"N","set":"1弾","name":"プッチがらシャイニングトップス"},{"id":"E1-64","rarity":"N","set":"1弾","name":"ブラックウォッシュデニムミニ"},{"id":"E1-65","rarity":"N","set":"1弾","name":"セクシーロゴチューブトップ"},{"id":"E1-66","rarity":"N","set":"1弾","name":"ベルトつきレザースカート"},{"id":"E1-67","rarity":"N","set":"1弾","name":"サイハイレザーブーツ"},{"id":"E1-68","rarity":"N","set":"1弾","name":"パープルブロッサムトップス"},{"id":"E1-69","rarity":"N","set":"1弾","name":"パープルブロッサムスカート"},{"id":"E1-70","rarity":"N","set":"1弾","name":"パープルブロッサムブーツ"},{"id":"E1-71","rarity":"PR","set":"1弾","name":"サンシャインスターウェイトップス"},{"id":"E1-72","rarity":"PR","set":"1弾","name":"サンシャインスターウェイスカート"},{"id":"E1-73","rarity":"PR","set":"1弾","name":"サンシャインスターウェイシューズ"},{"id":"E1-74","rarity":"PR","set":"1弾","name":"サンシャインスターウェイカチューシャ"},{"id":"E1-75","rarity":"PR","set":"1弾","name":"サンライズスターウェイトップス"},{"id":"E1-76","rarity":"PR","set":"1弾","name":"サンライズスターウェイスカート"},{"id":"E1-77","rarity":"PR","set":"1弾","name":"サンライズスターウェイシューズ"},{"id":"E1-78","rarity":"PR","set":"1弾","name":"サンライズスターウェイカチューシャ"},{"id":"E1-79","rarity":"PR","set":"1弾","name":"サンセットスターウェイトップス"},{"id":"E1-80","rarity":"PR","set":"1弾","name":"サンセットスターウェイスカート"},{"id":"E1-81","rarity":"PR","set":"1弾","name":"サンセットスターウェイシューズ"},{"id":"E1-82","rarity":"PR","set":"1弾","name":"サンセットスターウェイカチューシャ"},{"id":"E1-83","rarity":"N","set":"1弾","name":"イエローブロッサムトップス"},{"id":"E1-84","rarity":"N","set":"1弾","name":"イエローブロッサムスカート"},{"id":"E1-85","rarity":"N","set":"1弾","name":"イエローブロッサムブーツ"},{"id": "EP-001", "rarity": "N", "set": "プロモ", "name": "ピンクステージベスト＆スカート"},
+{"id": "EP-002", "rarity": "PR", "set": "プロモ", "name": "レジェンダリールージュティアラ"},
+{"id": "EP-003", "rarity": "N", "set": "プロモ", "name": "エメラルドコクーンワンピ"},
+{"id": "EP-004", "rarity": "N", "set": "プロモ", "name": "エメラルドアゲハミュール"},
+{"id": "EP-005", "rarity": "N", "set": "プロモ", "name": "ピンクシフォンカチューシャ"},
+{"id": "EP-006", "rarity": "N", "set": "プロモ", "name": "ピンクリボンつきフリルシャツ"},
+{"id": "EP-007", "rarity": "N", "set": "プロモ", "name": "ピンクアーガイルカーデ"},
+{"id": "EP-008", "rarity": "N", "set": "プロモ", "name": "ピンクプリーツスカート"},
+{"id": "EP-009", "rarity": "N", "set": "プロモ", "name": "ガーリーローファー"},
+{"id": "EP-010", "rarity": "N", "set": "プロモ", "name": "ピンクリボンカチューシャ"},
+{"id": "EP-011", "rarity": "N", "set": "プロモ", "name": "スターライト学園ピンクジャージ"},
+{"id": "EP-012", "rarity": "N", "set": "プロモ", "name": "スターライト学園ブルージャージ"},
+{"id": "EP-013", "rarity": "N", "set": "プロモ", "name": "スターライト学園パープルジャージ"},
+{"id": "EP-014", "rarity": "N", "set": "プロモ", "name": "スターライト学園オレンジジャージ"},
+{"id": "EP-015", "rarity": "N", "set": "プロモ", "name": "スターライト学園スニーカー"},
+{"id": "EP-016", "rarity": "N", "set": "プロモ", "name": "ブラックダイヤモンドジュエリーワンピ"},
+{"id": "EP-017", "rarity": "N", "set": "プロモ", "name": "ピンクの小花柄ワンピ"},
+{"id": "EP-018", "rarity": "N", "set": "プロモ", "name": "編み上げラベンダーブーツ"},
+{"id": "EP-019", "rarity": "N", "set": "プロモ", "name": "エンジェリーベアフリルトップス"},
+{"id": "EP-020", "rarity": "N", "set": "プロモ", "name": "エンジェリーベアパステルスカート"},
+{"id": "EP-021", "rarity": "N", "set": "プロモ", "name": "エンジェリーベアスニーカー"},
+{"id": "EP-022", "rarity": "N", "set": "プロモ", "name": "エンジェリーベアリボン"},
+{"id": "EP-023", "rarity": "N", "set": "プロモ", "name": "カード名未確認（公式画像で確認）"},
+{"id": "EP-024", "rarity": "N", "set": "プロモ", "name": "カード名未確認（公式画像で確認）"},
+{"id": "EP-025", "rarity": "N", "set": "プロモ", "name": "カード名未確認（公式画像で確認）"},
+{"id": "EP-026", "rarity": "N", "set": "プロモ", "name": "カード名未確認（公式画像で確認）"},
+{"id": "EP-027", "rarity": "N", "set": "プロモ", "name": "カード名未確認（公式画像で確認）"},
+{"id": "EP-028", "rarity": "N", "set": "プロモ", "name": "カード名未確認（公式画像で確認）"},
+{"id": "EP-029", "rarity": "R", "set": "プロモ", "name": "スターライト学園制服"},
+{"id": "EP-030", "rarity": "R", "set": "プロモ", "name": "スターライト学園ブーツ"},
+{"id": "EP-031", "rarity": "R", "set": "プロモ", "name": "ガーリーデビルトップス"},
+{"id": "EP-032", "rarity": "R", "set": "プロモ", "name": "ガーリーデビルスカート"},
+{"id": "EP-033", "rarity": "R", "set": "プロモ", "name": "ガーリーデビルパンプス"},
+{"id": "EP-034", "rarity": "R", "set": "プロモ", "name": "モンスターキャットトップス"},
+{"id": "EP-035", "rarity": "R", "set": "プロモ", "name": "モンスターキャットスカート"},
+{"id": "EP-036", "rarity": "R", "set": "プロモ", "name": "モンスターキャットファーブーツ"},
+{"id": "EP-037", "rarity": "N", "set": "プロモ", "name": "エンブレムつきセーラーマリンベスト＆スカート"},
+{"id": "EP-038", "rarity": "N", "set": "プロモ", "name": "ブルーワークブーツ"},
+{"id": "EP-039", "rarity": "R", "set": "プロモ", "name": "カード名未確認（公式画像で確認）"},
+{"id": "EP-040", "rarity": "R", "set": "プロモ", "name": "カード名未確認（公式画像で確認）"},
+{"id": "EP-042", "rarity": "PR", "set": "プロモ", "name": "たまごっちパラダイスカチューシャ"}];
+
+/* パラレル版：公式サイトの「パラレルカード」表示に対応。
+   公式カードリスト掲載の1弾パラレル12種を登録。画像は対応する通常カードを参照し、
+   所持数は通常カードとは別に管理します。 */
+const PARALLELS=[
+ {id:"E1-01-P",baseId:"E1-01",rarity:"PR",set:"1弾・パラレル",name:"オーロラキスキャミソール",kind:"parallel"},
+ {id:"E1-02-P",baseId:"E1-02",rarity:"PR",set:"1弾・パラレル",name:"オーロラキスドレープスカート",kind:"parallel"},
+ {id:"E1-03-P",baseId:"E1-03",rarity:"PR",set:"1弾・パラレル",name:"オーロラキスバレエシューズ",kind:"parallel"},
+ {id:"E1-04-P",baseId:"E1-04",rarity:"PR",set:"1弾・パラレル",name:"オーロラキスリボン",kind:"parallel"},
+ {id:"E1-30-P",baseId:"E1-30",rarity:"ER",set:"1弾・パラレル",name:"オデットスワン",kind:"parallel"},
+ {id:"E1-31-P",baseId:"E1-31",rarity:"ER",set:"1弾・パラレル",name:"リルリボンストーリー",kind:"parallel"},
+ {id:"E1-32-P",baseId:"E1-32",rarity:"ER",set:"1弾・パラレル",name:"オーロラペガサス",kind:"parallel"},
+ {id:"E1-33-P",baseId:"E1-33",rarity:"PR",set:"1弾・パラレル",name:"天の川コズミックワンショルダー",kind:"parallel"},
+ {id:"E1-34-P",baseId:"E1-34",rarity:"PR",set:"1弾・パラレル",name:"天の川コズミックスカート",kind:"parallel"},
+ {id:"E1-35-P",baseId:"E1-35",rarity:"PR",set:"1弾・パラレル",name:"天の川コズミックブーツ",kind:"parallel"},
+ {id:"E1-36-P",baseId:"E1-36",rarity:"PR",set:"1弾・パラレル",name:"天の川コズミックカチューシャ",kind:"parallel"},
+ {id:"E1-50-P",baseId:"E1-50",rarity:"ER",set:"1弾・パラレル",name:"ドリームエミネンス",kind:"parallel"}
+
+];
+const ALL_CARDS=[...CARDS,...PARALLELS];
+const VALID=new Set(ALL_CARDS.map(c=>c.id));
+
+const KEY="aikatsu_encore_quantities_v2";
+
+let qty={};
+try{qty=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){qty={};}
+
+/* 旧アプリの boolean 所持データも引き継ぐ */
+try{
+ const old=JSON.parse(localStorage.getItem("aikatsu_v5_owned")||"{}");
+ for(const id of Object.keys(old)){
+   if(VALID.has(id) && qty[id]==null && old[id]) qty[id]=1;
+ }
+}catch(e){}
+
+for(const id of Object.keys(qty)){
+ const n=Number(qty[id]);
+ if(!Number.isFinite(n)||n<=0) delete qty[id];
+ else qty[id]=Math.floor(n);
+}
+
+let view="all",search="",rarityFilter="",kindFilter="normal",compactSetFilter="1弾";
+
+function save(){localStorage.setItem(KEY,JSON.stringify(qty));updateStats()}
+function updateStats(){
+ let owned=0,total=0,dups=0;
+ for(const n of Object.values(qty)){owned++;total+=n;dups+=Math.max(0,n-1)}
+ ownedCount.textContent=owned;totalCount.textContent=total;dupCount.textContent=dups;
+}
+function changeQty(id,delta){
+ const n=Math.max(0,(Number(qty[id])||0)+delta);
+ if(n===0)delete qty[id]; else qty[id]=n;
+ save();render();
+}
+function imageUrl(c){
+ const fileId=c.kind==="parallel"?`${c.baseId}_p1`:c.id;
+ return `https://dcd.aikatsu.com/encore/images/cardlist/card/${fileId}_${c.rarity}.webp`;
+}
+
+function cardHTML(c){
+ const n=Number(qty[c.id]||0);
+ return `<article class="card ${n?"":"unowned"}">
+ <div class="${n>1?"qty":"hidden"}">×${n}</div>
+ <img src="${imageUrl(c)}" alt="${c.id}" loading="lazy" onerror="this.style.visibility='hidden'">
+ <div class="id">${c.id}</div>
+ <div class="name">${escapeHtml(c.name)}</div>
+ <div class="meta"><span>${c.rarity}</span><span>${c.set}</span></div>${c.kind==="parallel"?`<span class="parallelBadge">✨ PARALLEL</span>`:""}
+ <div class="controls"><button onclick="changeQty('${c.id}',-1)">−</button><button onclick="changeQty('${c.id}',1)">＋</button></div>
+ ${n>1?`<div class="dup">ダブり ×${n-1}</div>`:""}
+ </article>`;
+}
+
+function render(){
+ syncNav();
+ if(view==="compact"){renderCompact();return}
+ if(view==="manage"){renderManage();return}
+ if(view==="owned"){renderOwned(false);return}
+ if(view==="dup"){renderOwned(true);return}
+ let list=ALL_CARDS.filter(c=>{
+   if(search){const q=search.toLowerCase();if(!c.id.toLowerCase().includes(q)&&!c.name.toLowerCase().includes(q))return false;}
+   if(kindFilter==="parallel"&&c.kind!=="parallel")return false;
+   if(kindFilter==="er"&&(c.rarity!=="ER"||c.kind==="parallel"))return false;
+   if(kindFilter==="promo"&&c.set!=="プロモ")return false;
+   if(kindFilter==="normal"&&(c.kind==="parallel"||c.set==="プロモ"||c.rarity==="ER"))return false;
+   if(rarityFilter&&c.rarity!==rarityFilter)return false;
+   return true;
+ });
+ app.innerHTML=`<div class="tools">
+ <input placeholder="カード番号・コーデ名を検索" value="${escapeHtml(search)}" oninput="search=this.value;render()">
+ <select onchange="rarityFilter=this.value;render()"><option value="">レアリティ</option><option>PR</option><option>R</option><option>ER</option><option>N</option></select>
+ </div>
+ <div class="categoryTabs">
+ <button class="${kindFilter==='normal'?'active':''}" onclick="kindFilter='normal';rarityFilter='';render()">📚 通常</button>
+ <button class="${kindFilter==='er'?'active':''}" onclick="kindFilter='er';rarityFilter='ER';render()">💎 ER</button>
+ <button class="${kindFilter==='parallel'?'active':''}" onclick="kindFilter='parallel';rarityFilter='';render()">✨ パラレル</button>
+ <button class="${kindFilter==='promo'?'active':''}" onclick="kindFilter='promo';rarityFilter='';render()">🎁 プロモ</button>
+ <button class="${kindFilter==='all'?'active':''}" onclick="kindFilter='all';rarityFilter='';render()">🌟 すべて</button>
+ </div>
+ <div class="kindNote">${kindFilter==='parallel'?'パラレルは通常カードとは別に所持数を管理♡':kindFilter==='er'?'アンコールレアだけ表示中♡':kindFilter==='promo'?'プロモーションカードだけ表示中♡（一部カード名は確認待ち）':'カード番号・コーデ名から探せるよ♡'}</div>
+ <div class="grid">${list.length?list.map(cardHTML).join(""):`<div class="empty">カードが見つからないよ</div>`}</div>`;
+}
+function currentFilteredCards(){
+ return ALL_CARDS.filter(c=>{
+   if(search){const q=search.toLowerCase();if(!c.id.toLowerCase().includes(q)&&!c.name.toLowerCase().includes(q))return false;}
+   if(kindFilter==="parallel"&&c.kind!=="parallel")return false;
+   if(kindFilter==="er"&&(c.rarity!=="ER"||c.kind==="parallel"))return false;
+   if(kindFilter==="promo"&&c.set!=="プロモ")return false;
+   if(kindFilter==="normal"&&(c.kind==="parallel"||c.set==="プロモ"||c.rarity==="ER"))return false;
+   if(rarityFilter&&c.rarity!==rarityFilter)return false;
+   return true;
+ });
+}
+function renderCompact(){
+ const source=ALL_CARDS.filter(c=>compactSetFilter==="プロモ" ? c.set==="プロモ" : c.set!=="プロモ");
+ const q=search.trim().toLowerCase();
+ const list=source.filter(c=>!q||c.id.toLowerCase().includes(q)||c.name.toLowerCase().includes(q));
+ const groups=compactSetFilter==="プロモ" ? ["PR","R","N","ER"] : ["PR","R","N","ER"];
+ const groupHTML=groups.map(r=>{
+   const cards=list.filter(c=>c.rarity===r);
+   if(!cards.length)return "";
+   return `<section class="compactRarity"><h3>${r}</h3><div class="compactGrid">${cards.map(c=>{
+     const n=Number(qty[c.id]||0);
+     return `<article class="compactCard ${n?"":"unowned"}" title="${escapeHtml(c.id+" "+c.name)}"><img src="${imageUrl(c)}" alt="${c.id}" loading="lazy" onerror="this.style.visibility='hidden'"><span class="${n?"mark":"hidden"}">${n?`×${n}`:""}</span><div class="cid">${c.id}</div></article>`;
+   }).join("")}</div></section>`;
+ }).join("");
+ app.innerHTML=`<div class="compactHead"><div class="compactTitle">アイカツ！アンコール 所持率</div><div class="compactSummary"><b>${list.filter(c=>Number(qty[c.id]||0)>0).length}</b><span> / ${list.length} 種</span><small>（合計 ${list.reduce((a,c)=>a+Number(qty[c.id]||0),0)} 枚）</small></div></div>
+ <div class="categoryTabs compactSetTabs">
+ <button class="${compactSetFilter==='1弾'?'active':''}" onclick="compactSetFilter='1弾';search='';render()">🌸 1弾</button>
+ <button class="${compactSetFilter==='プロモ'?'active':''}" onclick="compactSetFilter='プロモ';search='';render()">🎁 プロモ</button>
+ </div>
+ <div class="tools compactTools"><input placeholder="カード番号・カード名を検索" value="${escapeHtml(search)}" oninput="search=this.value;render()"></div>
+ <div class="kindNote">所持カードはカラー表示、未所持カードは薄く表示されるよ。ここは閲覧専用で、タップしても枚数は変わらないよ♡</div>
+ ${groupHTML||'<div class="empty">カードが見つからないよ</div>'}`;
+}
+function renderManage(){
+ app.innerHTML=`<section class="ownedHero"><h2>💾 データの保存・引き継ぎ</h2><p class="sub">所持枚数はこの端末のブラウザに保存されています。更新前にバックアップを取っておくと安心♡</p><div class="ownedMiniStats"><span class="mini">所持 ${Object.keys(qty).length}種類</span><span class="mini">総枚数 ${Object.values(qty).reduce((a,b)=>a+Number(b||0),0)}枚</span></div></section>
+ <section class="manageBox"><b>📤 バックアップを書き出す</b><p class="sub">現在の所持枚数をJSONファイルで保存します。</p><button onclick="exportBackup()">バックアップを保存</button></section>
+ <section class="manageBox"><b>📥 バックアップを読み込む</b><p class="sub">以前に保存したJSONを読み込みます。既存データと統合し、枚数が多い方を残します。</p><input id="backupFile" type="file" accept=".json,application/json"><button onclick="importBackup()">読み込んで統合</button></section>
+ <section class="manageBox"><b>🔒 データについて</b><p class="sub">この更新版も保存キー aikatsu_encore_quantities_v2 を引き継ぎます。図鑑にまだ追加されていないカード番号のデータも削除せず保持します。公式カードリスト確認日：2026年11月30日。</p></section>`;
+}
+function exportBackup(){
+ const data={app:"Aikatsu Encore MY CARD",schemaVersion:1,exportedAt:new Date().toISOString(),quantities:qty};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`aikatsu-my-card-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast.textContent="バックアップを保存したよ♡";setTimeout(()=>toast.textContent="",1800);
+}
+function importBackup(){
+ const f=backupFile.files&&backupFile.files[0];if(!f){alert("バックアップファイルを選んでね。");return;}
+ const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const incoming=data.quantities||data;if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw new Error("invalid");let count=0;for(const [id,val] of Object.entries(incoming)){const n=Math.floor(Number(val));if(Number.isFinite(n)&&n>0){qty[id]=Math.max(Number(qty[id]||0),n);count++;}}save();alert(`${count}件のデータを統合したよ♡`);renderManage();}catch(e){alert("このファイルはバックアップとして読み込めなかったよ。");}};reader.readAsText(f);
+}
+
+function renderOwned(duplicates){
+ const list=ALL_CARDS.filter(c=>{const n=Number(qty[c.id]||0);return duplicates?n>=2:n>=1});
+ const unique=list.length,total=list.reduce((a,c)=>a+Number(qty[c.id]||0),0);
+ const er=list.filter(c=>c.rarity==='ER').length;
+ const par=list.filter(c=>c.kind==='parallel').length;
+ app.innerHTML=`<section class="ownedHero">
+ <h2>${duplicates?'🃏 ダブりカード':'💗 所持カード'}</h2>
+ <div class="ownedMiniStats"><span class="mini">${unique}種類</span><span class="mini">${total}枚</span><span class="mini">💎 ER ${er}</span><span class="mini">✨ パラレル ${par}</span></div>
+ <div class="ownedActions"><button onclick="view='all';kindFilter='all';rarityFilter='';render();syncNav()">📚 全カード</button><button onclick="view='compact';render();syncNav()">🖼️ 一覧で追加</button></div>
+ </section>
+ <div class="ownedGrid">${list.length?list.map(c=>{const n=Number(qty[c.id]||0);return `<article class="ownedCard"><div class="oq">×${n}</div><img src="${imageUrl(c)}" alt="${escapeHtml(c.name)}" loading="lazy"><div class="oid">${c.id}</div>${c.kind==='parallel'?'<span class="parallelBadge">✨ P</span>':''}</article>`}).join(''):`<div class="empty">${duplicates?'まだダブりカードはないよ♡':'まだ所持カードがないよ♡'}</div>`}</div>`;
+}
+function syncNav(){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===view))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ view=b.dataset.view;
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+ render();
+});
+updateStats();render();
+</script>
+</body>
+</html>
